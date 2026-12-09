@@ -1,0 +1,516 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fermi Bibliography</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  /* Layout: app shell with a dark top bar; two modes (Control room dashboard→feature panels, Public search). */
+  :root{
+    --bg:#F4F6F9; --surface:#ffffff; --surface-2:#F7F9FC; --ink:#15181E; --muted:#5B6471; --faint:#8B93A1;
+    --line:#E4E7EC; --line-soft:#F1F3F6;
+    --accent:#2F6BFF; --accent-ink:#1D4FD7; --accent-bg:#EAF1FF;
+    --violet:#6D28D9; --violet-ink:#6D28D9; --violet-bg:#F1E9FE;
+    --good:#167A3B; --good-bg:#E7F6EC; --bad:#B42318; --bad-bg:#FDEBE9;
+    --warn:#9A6400; --warn-bg:#FBF0D9; --idle:#6B7280; --idle-bg:#EDF0F4;
+    --bar:#15181E; --bar-ink:#E7EBF3; --bar-faint:#9AA3B2;
+    --shadow:0 1px 2px rgba(16,24,40,.05);
+    --r:14px;
+    --f-body:"Inter",system-ui,sans-serif; --f-head:"Space Grotesk","Inter",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+    --bg:#0E1116; --surface:#161C24; --surface-2:#1B222C; --ink:#E8ECF2; --muted:#9AA4B2; --faint:#6B7688;
+    --line:#273040; --line-soft:#1E2530;
+    --accent:#5B8BFF; --accent-ink:#A6C1FF; --accent-bg:#17233B;
+    --violet:#B794F6; --violet-ink:#C9AEFA; --violet-bg:#271C3C;
+    --good:#5FD38A; --good-bg:#15301F; --bad:#F4A199; --bad-bg:#3A1B18;
+    --warn:#E6C06A; --warn-bg:#352A14; --idle:#9AA4B2; --idle-bg:#222A36;
+    --bar:#0A0D12; --bar-ink:#E7EBF3; --bar-faint:#8591A3;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0E1116; --surface:#161C24; --surface-2:#1B222C; --ink:#E8ECF2; --muted:#9AA4B2; --faint:#6B7688;
+    --line:#273040; --line-soft:#1E2530;
+    --accent:#5B8BFF; --accent-ink:#A6C1FF; --accent-bg:#17233B;
+    --violet:#B794F6; --violet-ink:#C9AEFA; --violet-bg:#271C3C;
+    --good:#5FD38A; --good-bg:#15301F; --bad:#F4A199; --bad-bg:#3A1B18;
+    --warn:#E6C06A; --warn-bg:#352A14; --idle:#9AA4B2; --idle-bg:#222A36;
+    --bar:#0A0D12; --bar-ink:#E7EBF3; --bar-faint:#8591A3;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:var(--f-head);margin:0;letter-spacing:-.02em;text-wrap:balance}
+  .tnum{font-variant-numeric:tabular-nums}
+
+  /* top bar */
+  .bar{background:var(--bar);color:var(--bar-ink)}
+  .barwrap{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;
+    padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));flex-wrap:wrap}
+  .logo{width:34px;height:34px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff;flex:0 0 auto}
+  .brand{font-family:var(--f-head);font-size:17px;font-weight:600}
+  .modes{display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:10px;padding:3px}
+  .modes button{font-family:inherit;font-size:13px;font-weight:600;color:var(--bar-ink);background:none;border:none;border-radius:8px;padding:7px 14px;cursor:pointer}
+  .modes button[aria-selected="true"]{background:var(--accent);color:#fff}
+  .spacer{flex:1 1 40px}
+  .sel{background:rgba(255,255,255,.1);color:var(--bar-ink);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer}
+  .runall{background:var(--accent);color:#fff;border:none;border-radius:9px;padding:8px 15px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+
+  .wrap{max-width:1280px;margin:0 auto;
+    padding-block:22px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .demo-note{font-size:12px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:9px;padding:8px 12px;margin-bottom:18px}
+  .demo-note b{color:var(--ink)}
+
+  /* summary strip */
+  .summary{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px;margin-bottom:24px;box-shadow:var(--shadow)}
+  .sitem{flex:1 1 130px;padding:13px 18px;position:relative;min-width:0}
+  .sitem+.sitem::before{content:"\2192";position:absolute;left:-8px;top:50%;transform:translateY(-50%);color:var(--faint);opacity:.6;font-size:14px}
+  .sval{font-size:23px;font-weight:700;letter-spacing:-.02em}
+  .skey{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+  .sechead{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);font-weight:700;margin:4px 2px 12px}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  @media (max-width:820px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:540px){.grid{grid-template-columns:1fr}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:19px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);cursor:pointer;transition:border-color .12s,transform .12s}
+  .card:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .chead{display:flex;align-items:center;gap:10px}
+  .cnum{width:27px;height:27px;border-radius:8px;background:var(--accent-bg);color:var(--accent-ink);font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .violet .cnum{background:var(--violet-bg);color:var(--violet-ink)}
+  .cname{font-family:var(--f-head);font-size:15px;font-weight:600}
+  .badge{margin-left:auto;font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.02em}
+  .b-done{background:var(--good-bg);color:var(--good)} .b-run{background:var(--accent-bg);color:var(--accent-ink)} .b-idle{background:var(--idle-bg);color:var(--idle)} .b-upd{background:var(--violet-bg);color:var(--violet-ink)}
+  .metric{font-size:29px;font-weight:700;letter-spacing:-.02em;line-height:1}
+  .violet .metric{color:var(--violet-ink)}
+  .mkey{font-size:12px;color:var(--muted);margin-top:-3px}
+  .prog{height:6px;border-radius:4px;background:var(--line-soft);overflow:hidden}
+  .prog>span{display:block;height:100%;background:var(--good)}
+  .prog.run>span{background:var(--accent)}
+  .cbtns{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;padding-top:4px}
+  .cb{font-size:12px;font-weight:600;font-family:inherit;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+  .cb:hover{border-color:var(--accent);color:var(--accent-ink)}
+  .cb.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .violet .cb.primary{background:var(--violet);border-color:var(--violet);color:#fff}
+
+  /* feature detail */
+  .back{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--muted);background:none;border:none;font-family:inherit;cursor:pointer;padding:6px 0;margin-bottom:10px}
+  .back:hover{color:var(--accent-ink)}
+  .dhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .dtitle{font-size:25px;font-weight:700}
+  .ddesc{color:var(--muted);font-size:14px;max-width:760px;margin:0 0 20px}
+  .dactions{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px}
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 15px;border-radius:10px;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+  .btn:hover{border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{color:#fff}
+  .btn.active{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-bg)}
+  .dstats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+  .dstat{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 17px;min-width:0}
+  .dsnum{font-size:24px;font-weight:700;letter-spacing:-.02em}
+  .dskey{font-size:12px;color:var(--muted);margin-top:3px}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+  .ptop{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line-soft)}
+  .ptitle{font-size:14px;font-weight:700;font-family:var(--f-head)}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:11px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:12px 18px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  .bib{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;white-space:nowrap}
+  .tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+  .tag.keep{background:var(--good-bg);color:var(--good)} .tag.drop{background:var(--bad-bg);color:var(--bad)} .tag.warn{background:var(--warn-bg);color:var(--warn)}
+  .link{color:var(--accent-ink);font-weight:600;cursor:pointer}
+  .cite{color:var(--violet-ink);font-variant-numeric:tabular-nums}
+  .meter{display:inline-flex;gap:2px}
+  .meter i{width:8px;height:14px;border-radius:2px;background:var(--line)}
+  .meter i.on{background:var(--violet)}
+  .pbody{padding:18px}
+  .infocard{display:flex;flex-direction:column;gap:14px}
+  .kv{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:9px 0;border-bottom:1px solid var(--line-soft)}
+  .kv b{font-variant-numeric:tabular-nums}
+  .qcard{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--surface-2)}
+  .qcard .qb{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
+  .qcard h3{font-size:15px;margin:4px 0 8px}
+  .choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+  /* public search */
+  .lead{color:var(--muted);font-size:14px;max-width:880px;margin:4px 0 20px}
+  .lead .link{text-decoration:underline}
+  .layout{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+  .formcol{flex:1.7 1 540px;min-width:0}
+  .sidecol{flex:1 1 290px;min-width:0}
+  .scard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow);margin-bottom:18px}
+  .scard h2{font-size:15px;font-weight:700;font-family:var(--f-head)}
+  .shint{font-size:12px;color:var(--faint);margin:3px 0 15px}
+  .rows{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+  @media (max-width:620px){.rows{grid-template-columns:1fr}}
+  .srow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line-soft)}
+  .srow .nm{flex:1;font-size:13px;min-width:0}
+  .tri{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:0 0 auto}
+  .tri button{font-size:11px;font-weight:600;font-family:inherit;padding:4px 9px;border:none;border-left:1px solid var(--line-soft);background:var(--surface);color:var(--faint);cursor:pointer}
+  .tri button:first-child{border-left:none}
+  .tri button.yes.on{background:var(--good-bg);color:var(--good)}
+  .tri button.no.on{background:var(--bad-bg);color:var(--bad)}
+  .tri button.any.on{background:var(--idle-bg);color:var(--ink)}
+  .allbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+  .olbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:9px}
+  .opt{margin-bottom:18px}
+  .radio{display:flex;align-items:center;gap:9px;font-size:13.5px;padding:6px 0;cursor:pointer}
+  .radio .dot{width:16px;height:16px;border-radius:999px;border:2px solid var(--line);flex:0 0 auto}
+  .radio[aria-checked="true"]{font-weight:600}
+  .radio[aria-checked="true"] .dot{border-color:var(--accent);background:radial-gradient(var(--accent) 0 42%,transparent 48%)}
+  .range{display:flex;align-items:center;gap:8px;margin:4px 0 2px 25px}
+  .range input{width:82px;font-size:12.5px;font-family:inherit;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:var(--surface)}
+  select{width:100%;font-size:13.5px;font-family:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--surface)}
+  .cite-note{font-size:11.5px;color:var(--violet-ink);margin-top:7px;font-weight:600}
+  .search-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+  .exp{font-size:11.5px;color:var(--faint);text-align:center;margin-top:10px}
+
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(22px + env(safe-area-inset-bottom,0px));background:var(--bar);color:#fff;font-size:13px;font-weight:600;padding:11px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:88vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  svg{display:block}
+</style>
+
+<div class="bar">
+  <div class="barwrap">
+    <div class="logo">&#947;</div>
+    <div class="brand">Fermi Bibliography</div>
+    <div class="modes" role="tablist" aria-label="Mode">
+      <button id="tab-control" role="tab" aria-selected="true" onclick="go('control')">Control room</button>
+      <button id="tab-search" role="tab" aria-selected="false" onclick="go('search')">Public search</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="sel" onclick="toast('Year picker — demo')">Year: 2025 &#9662;</button>
+    <button class="sel" onclick="toast('Stream picker — demo')">refereed &#9662;</button>
+    <button class="runall" onclick="toast('Running the full pipeline, stage by stage… (demo)')">
+      <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l9 5-9 5V3z" fill="currentColor"/></svg>Run full pipeline</button>
+  </div>
+</div>
+
+<!-- CONTROL ROOM -->
+<div id="control-root" class="wrap">
+  <div class="demo-note"><b>Prototype.</b> Buttons open panels and switch views; the numbers and rows are example data, not a real run. Nothing here calls the pipeline.</div>
+
+  <div id="dash">
+    <div class="summary" id="summary"></div>
+    <div class="sechead">Pipeline &mdash; runs in order</div>
+    <div class="grid" id="pipe-cards"></div>
+    <div class="sechead" style="margin-top:26px">Independent &mdash; run on their own</div>
+    <div class="grid" id="indep-cards"></div>
+  </div>
+
+  <div id="detail" hidden></div>
+</div>
+
+<!-- PUBLIC SEARCH -->
+<div id="search-root" class="wrap" hidden>
+  <h1 style="font-size:26px">Search the Fermi bibliography</h1>
+  <p class="lead">Set subjects and categories to narrow your search, choose a date range, and pick how to sort.
+    Leave everything on <b>Any</b> to return every paper in the bibliography. See the <span class="link" onclick="toast('Help file — demo')">help file</span> for examples.</p>
+
+  <div class="layout">
+    <div class="formcol">
+      <div class="scard">
+        <h2>Subject</h2>
+        <div class="shint">Yes = must be about this &middot; No = exclude it &middot; Any = no preference</div>
+        <div class="rows" id="subjects"></div>
+        <div class="allbtns">
+          <button class="cb" onclick="setAll('yes')">Set all Yes</button>
+          <button class="cb" onclick="setAll('no')">Set all No</button>
+          <button class="cb" onclick="setAll('any')">Set all Any</button>
+        </div>
+      </div>
+      <div class="scard">
+        <h2>Category</h2>
+        <div class="shint">How the paper uses Fermi</div>
+        <div class="rows" style="grid-template-columns:1fr" id="categories"></div>
+      </div>
+    </div>
+
+    <div class="sidecol">
+      <div class="scard">
+        <h2 style="margin-bottom:16px">Search options</h2>
+        <div class="opt">
+          <div class="olbl">Date published</div>
+          <div class="radio" aria-checked="true" role="radio" tabindex="0" onclick="pickDate(this)">
+            <span class="dot"></span>All dates</div>
+          <div class="radio" aria-checked="false" role="radio" tabindex="0" onclick="pickDate(this)">
+            <span class="dot"></span>Between a range</div>
+          <div class="range"><input value="01-2008" aria-label="from"><span>&rarr;</span><input value="11-2026" aria-label="to"></div>
+          <div style="font-size:11px;color:var(--faint);margin:4px 0 0 25px">mm-yyyy</div>
+        </div>
+        <div class="opt">
+          <div class="olbl">Sort results by</div>
+          <select id="sort" onchange="renderResults()">
+            <option value="cites">Citations (high &rarr; low)</option>
+            <option value="date-desc">Date (newest first)</option>
+            <option value="date-asc">Date (oldest first)</option>
+            <option value="author">Author</option>
+            <option value="title">Title</option>
+            <option value="bibcode">Bibcode</option>
+          </select>
+          <div class="cite-note">&#9733; Sort by citations to surface Fermi's highest-impact papers</div>
+        </div>
+        <button class="search-btn" onclick="toast('Searching the bibliography… (demo)')">
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Search</button>
+        <div class="exp">Results export to CSV &amp; BibTeX</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:4px">
+    <div class="ptop"><span class="ptitle">Results</span>
+      <span style="font-size:12.5px;color:var(--faint)">1,587 papers</span>
+      <span id="sortlabel" style="margin-left:auto;font-size:12px;color:var(--muted)"></span></div>
+    <div class="tablewrap">
+      <table><thead><tr><th>Bibcode</th><th>Title</th><th>Subject</th><th>Cat.</th><th class="tnum">Year</th><th class="tnum">Citations</th></tr></thead>
+      <tbody id="results"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- data (example only) ---------- */
+var meter = function(n){var s='<span class="meter">';for(var i=0;i<5;i++)s+='<i class="'+(i<n?'on':'')+'"></i>';return s+'</span>';};
+
+var SUMMARY=[
+  {v:"33,922",k:"Pulled from ADS"},{v:"4,946",k:"Survived filter"},{v:"4,988",k:"With context"},
+  {v:"1,587",k:"Kept by triage"},{v:"108",k:"Classified"},{v:"2,340",k:"Citations (impact)",violet:true}
+];
+
+var FEATURES=[
+  {key:"pull",n:1,name:"Pull from ADS",status:"done",badge:["Done","b-done"],metric:"33,922",mkey:"candidates &middot; 6 searches",prog:100,
+   desc:"Pull candidate papers from the NASA Astrophysics Data System for a chosen year and set of document streams. This is where a scientist starts: e.g. “give me 2024 refereed papers.”",
+   run:"Pull from ADS",
+   stats:[["33,922","candidates returned"],["6","searches (query angles)"],["2025","year"]],
+   tabs:[{id:"candidates",label:"View candidates",cols:["Bibcode","Title","Stream"],rows:[
+     ["2025ApJ...984...80W","Spectral evolution of the Fermi bubbles at high latitude","refereed"],
+     ["2025A&A...693A.255A","Cosmic-ray acceleration and escape from SNR W44","refereed"],
+     ["2025MNRAS.527.1234X","A multiwavelength view of blazar flares","refereed"],
+     ["2025arXiv250101234Z","Gamma-ray diffuse emission modelling","eprint"]]}]},
+
+  {key:"filter",n:2,name:"Filter",status:"done",badge:["Done","b-done"],metric:"85%",mkey:"name collisions removed &middot; free",prog:100,
+   desc:"Drop papers that only match “Fermi” by coincidence — the Fermi surname, Fermi energy, Fermi surface. A keyword rule, so no model calls and no cost.",
+   run:"Run filter",
+   stats:[["33,922","in"],["4,946","survive"],["$0.00","cost"]],
+   tabs:[
+     {id:"kept",label:"View kept / dropped",cols:["Bibcode","Verdict","Why"],rows:[
+       ["2025ApJ...984...80W",'<span class="tag keep">KEPT</span>',"names Fermi-LAT"],
+       ["2025PhRvD.111h3012F",'<span class="tag drop">DROPPED</span>',"“Fermi energy” (condensed matter)"],
+       ["2025JChPh.162f4501K",'<span class="tag drop">DROPPED</span>',"“Fermi surface”"]]},
+     {id:"drops",label:"Review drops",cols:["Bibcode","Dropped for","Override"],rows:[
+       ["2025PhRvD.111h3012F","Fermi energy term",'<span class="link" onclick="toast(\'Restored to candidates (demo)\')">Restore</span>'],
+       ["2025JChPh.162f4501K","Fermi surface term",'<span class="link" onclick="toast(\'Restored to candidates (demo)\')">Restore</span>']]}]},
+
+  {key:"context",n:3,name:"Context",status:"done",badge:["Done","b-done"],metric:"4,988",mkey:"papers with Fermi sentences",prog:100,
+   desc:"Pull the sentences that actually mention Fermi / LAT / GBM from each paper — abstract and body — so the later steps read only the relevant context instead of the whole paper.",
+   run:"Build context",
+   stats:[["4,988","papers with context"],["3.1","avg Fermi sentences"],["✓","attached in memory"]],
+   tabs:[{id:"sources",label:"View sources",cols:["Bibcode","Fermi sentences","Source"],rows:[
+     ["2025ApJ...984...80W","7","abstract + body"],
+     ["2025A&A...693A.255A","4","abstract"],
+     ["2025MNRAS.527.1234X","2","body"]]}]},
+
+  {key:"triage",n:4,name:"Triage",status:"done",badge:["Done","b-done"],metric:"1,587",mkey:"kept &middot; 3,359 dropped",prog:100,
+   desc:"A cheap, fast model screens each paper in or out before the expensive classify step. Deliberately biased toward keeping — a wrong keep costs cents, a wrong drop loses a paper for good.",
+   run:"Run triage",
+   stats:[["4,946","reached triage"],["1,587","kept"],["3,359","dropped"]],
+   tabs:[
+     {id:"results",label:"View results",cols:["Bibcode","Verdict","Confidence"],rows:[
+       ["2025A&A...694L...3T",'<span class="tag keep">KEEP</span>',"high"],
+       ["2025A&A...693A.104B",'<span class="tag keep">KEEP</span>',"low"],
+       ["2025A&A...693A..69A",'<span class="tag drop">DROP</span>',"high"]]},
+     {id:"review",label:"Review (spot-check)",html:
+       '<div class="pbody"><div class="qcard"><div class="qb">2025A&A...693A.104B &middot; kept, low confidence</div>'+
+       '<h3>Does this paper really use Fermi?</h3>'+
+       '<div style="font-size:13px;color:var(--muted)">“…consistent with the GeV excess reported by the Fermi-LAT collaboration, though our analysis relies on ground-based data…”</div>'+
+       '<div class="choices"><button class="btn primary" onclick="toast(\'Marked KEEP (demo)\')">Keep</button><button class="btn" onclick="toast(\'Marked DROP (demo)\')">Drop</button><button class="btn" onclick="toast(\'Marked UNSURE (demo)\')">Unsure</button></div>'+
+       '</div></div>'}]},
+
+  {key:"classify",n:5,name:"Classify",status:"run",badge:["Running","b-run"],metric:"108 / 1,587",mkey:"$0.34 avg &middot; budget $25/mo",prog:7,
+   desc:"The paid, high-quality pass. A strong model reads each kept paper and assigns the category, how much Fermi contributed, the instruments used, Guest Investigator status, and supporting quotes.",
+   run:"Run classify", extra:[["Download","Preparing download… (disabled in prototype)"]],
+   stats:[["108","classified so far"],["$0.34","avg / paper"],["$36.72","spent of $25.00"]],
+   tabs:[
+     {id:"results",label:"View results",cols:["Bibcode","Category","Degree Fermi","Confidence"],rows:[
+       ["2025A&A...693A.255A",'<span class="tag" style="background:var(--accent-bg);color:var(--accent-ink)">data_analysis</span>',meter(4),"high"],
+       ["2025ApJ...994...55P",'<span class="tag" style="background:var(--idle-bg);color:var(--idle)">none</span>',meter(0),"high"],
+       ["2025A&A...694L...3T",'<span class="tag" style="background:var(--accent-bg);color:var(--accent-ink)">uses_published</span>',meter(2),"medium"]]},
+     {id:"cost",label:"View cost",html:
+       '<div class="pbody infocard">'+
+       '<div class="kv"><span>Classified so far</span><b>108 / 1,587</b></div>'+
+       '<div class="kv"><span>Average cost per paper</span><b>$0.34</b></div>'+
+       '<div class="kv"><span>Spent this month</span><b>$36.72</b></div>'+
+       '<div class="kv" style="border:none"><span>Monthly budget</span><b>$25.00</b></div>'+
+       '<div class="prog run" style="height:8px"><span style="width:100%"></span></div>'+
+       '<div style="font-size:12.5px;color:var(--bad)">Over budget — classify is paused until the allocation resets or is raised.</div>'+
+       '</div>'}]},
+
+  {key:"reports",n:6,name:"Reports & citations",status:"done",badge:["Updated","b-upd"],metric:"2,340",mkey:"citations &middot; top paper 47",prog:null,independent:true,
+   desc:"Build the deliverables that show Fermi's scientific reach: the citation-impact report, and the comparison against the manually curated reference list.",
+   run:null, extra:[["Download XLSX","Preparing XLSX… (disabled in prototype)"]],
+   stats:[["2,340","total citations"],["47","top-cited paper"],["3","deliverables ready"]],
+   tabs:[
+     {id:"citations",label:"Citations report",cols:["Bibcode","Title","Citations"],rows:[
+       ["2025ApJ...984...80W","Spectral evolution of the Fermi bubbles",'<b class="cite">47</b>'],
+       ["2025A&A...693A.255A","Cosmic-ray acceleration and escape from SNR W44",'<b class="cite">31</b>'],
+       ["2025A&A...694L...3T","Low-energy particle content of blazar jets",'<b class="cite">22</b>']]},
+     {id:"manual",label:"Manual-list comparison",cols:["Bibcode","In manual list?","Pipeline verdict"],rows:[
+       ["2025ApJ...984...80W","yes",'<span class="tag keep">KEEP</span> &middot; match'],
+       ["2025A&A...693A.255A","no",'<span class="tag keep">KEEP</span> &middot; pipeline found'],
+       ["2025MNRAS.500..999Q","yes",'<span class="tag warn">DROP</span> &middot; needs review']]}]},
+
+  {key:"review",n:7,name:"Scientist review",status:"idle",badge:["6 split","b-idle"],metric:"25",mkey:"under review &middot; 6 still split",prog:null,independent:true,
+   desc:"Where scientists make the final call on papers the pipeline is unsure about. Each reviewer marks Keep / Drop / Unsure, then the reviews are combined into one decision.",
+   run:null, extra:[["Combine reviews","Combining reviews into one decision… (demo)"]],
+   stats:[["25","papers under review"],["19","reviewers agree"],["6","still split"]],
+   tabs:[
+     {id:"queue",label:"Open review",cols:["Bibcode","Reviewer verdicts","Status"],rows:[
+       ["2025A&A...693A.104B","Keep / Keep",'<span class="tag keep">agreed</span>'],
+       ["2025MNRAS.500..999Q","Keep / Drop",'<span class="tag warn">split</span>'],
+       ["2025ApJ...990...11R","Unsure / Drop",'<span class="tag warn">split</span>']]},
+     {id:"verdicts",label:"Keep / Drop / Unsure",html:
+       '<div class="pbody"><div class="qcard"><div class="qb">2025MNRAS.500..999Q &middot; reviewers split</div>'+
+       '<h3>A joint Fermi–Cherenkov study of the Galactic centre</h3>'+
+       '<div style="font-size:13px;color:var(--muted)">On the manual list, but the pipeline flagged it for review. Your call decides it.</div>'+
+       '<div class="choices"><button class="btn primary" onclick="toast(\'You voted KEEP (demo)\')">Keep</button><button class="btn" onclick="toast(\'You voted DROP (demo)\')">Drop</button><button class="btn" onclick="toast(\'You voted UNSURE (demo)\')">Unsure</button></div>'+
+       '</div></div>'}]}
+];
+var FMAP={}; FEATURES.forEach(function(f){FMAP[f.key]=f;});
+
+/* ---------- control room render ---------- */
+function esc(s){return s;}
+function cardHTML(f){
+  var cls="card"+(f.independent?" violet":"");
+  var btns='<button class="cb primary" onclick="openFeature(\''+f.key+'\');event.stopPropagation()">'+(f.run||f.tabs[0].label)+'</button>';
+  var start=f.run?0:1;
+  f.tabs.forEach(function(t,i){ if(!f.run && i===0) return; btns+='<button class="cb" onclick="openFeature(\''+f.key+'\',\''+t.id+'\');event.stopPropagation()">'+t.label+'</button>';});
+  if(f.extra) f.extra.forEach(function(e){btns+='<button class="cb" onclick="toast(\''+e[1]+'\');event.stopPropagation()">'+e[0]+'</button>';});
+  var prog = f.prog==null ? '' : '<div class="prog'+(f.status==="run"?" run":"")+'"><span style="width:'+f.prog+'%"></span></div>';
+  return '<div class="'+cls+'" tabindex="0" role="button" onclick="openFeature(\''+f.key+'\')" onkeydown="if(event.key===\'Enter\')openFeature(\''+f.key+'\')">'+
+    '<div class="chead"><span class="cnum">'+f.n+'</span><span class="cname">'+f.name+'</span><span class="badge '+f.badge[1]+'">'+f.badge[0]+'</span></div>'+
+    '<div><div class="metric tnum">'+f.metric+'</div><div class="mkey">'+f.mkey+'</div></div>'+
+    prog+'<div class="cbtns">'+btns+'</div></div>';
+}
+function renderDash(){
+  document.getElementById("summary").innerHTML=SUMMARY.map(function(s){
+    return '<div class="sitem"><div class="sval tnum"'+(s.violet?' style="color:var(--violet-ink)"':'')+'>'+s.v+'</div><div class="skey">'+s.k+'</div></div>';}).join("");
+  document.getElementById("pipe-cards").innerHTML=FEATURES.filter(function(f){return !f.independent;}).map(cardHTML).join("");
+  document.getElementById("indep-cards").innerHTML=FEATURES.filter(function(f){return f.independent;}).map(cardHTML).join("");
+}
+
+var curTab={};
+function openFeature(key,tabId){
+  var f=FMAP[key]; curTab[key]=tabId||f.tabs[0].id;
+  document.getElementById("dash").hidden=true;
+  var d=document.getElementById("detail"); d.hidden=false;
+  renderDetail(f);
+  window.scrollTo(0,0);
+}
+function backToDash(){document.getElementById("detail").hidden=true;document.getElementById("dash").hidden=false;window.scrollTo(0,0);}
+function setTab(key,id){curTab[key]=id;renderDetail(FMAP[key]);}
+
+function renderDetail(f){
+  var active=curTab[f.key];
+  var acts='';
+  if(f.run) acts+='<button class="btn primary" onclick="toast(\'Running '+f.name+'… (demo)\')"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l9 5-9 5V3z" fill="currentColor"/></svg>'+f.run+'</button>';
+  f.tabs.forEach(function(t){
+    var primary=(!f.run && t.id===f.tabs[0].id);
+    acts+='<button class="btn'+(primary?' primary':'')+(t.id===active?' active':'')+'" onclick="setTab(\''+f.key+'\',\''+t.id+'\')">'+t.label+'</button>';
+  });
+  if(f.extra) f.extra.forEach(function(e){acts+='<button class="btn" onclick="toast(\''+e[1]+'\')">'+e[0]+'</button>';});
+
+  var stats=f.stats.map(function(s){return '<div class="dstat"><div class="dsnum tnum">'+s[0]+'</div><div class="dskey">'+s[1]+'</div></div>';}).join("");
+
+  var tab=f.tabs.filter(function(t){return t.id===active;})[0];
+  var content;
+  if(tab.html){ content=tab.html; }
+  else{
+    var head='<tr>'+tab.cols.map(function(c){return '<th>'+c+'</th>';}).join("")+'</tr>';
+    var body=tab.rows.map(function(r){return '<tr>'+r.map(function(c,i){return '<td'+(i===0?' class="bib"':'')+'>'+c+'</td>';}).join("")+'</tr>';}).join("");
+    content='<div class="tablewrap"><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+  }
+
+  document.getElementById("detail").innerHTML=
+    '<button class="back" onclick="backToDash()"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>All features</button>'+
+    '<div class="dhead"><h1 class="dtitle">'+f.name+'</h1><span class="badge '+f.badge[1]+'">'+f.badge[0]+'</span></div>'+
+    '<p class="ddesc">'+f.desc+'</p>'+
+    '<div class="dactions">'+acts+'</div>'+
+    '<div class="dstats">'+stats+'</div>'+
+    '<div class="panel"><div class="ptop"><span class="ptitle">'+tab.label+'</span></div>'+content+'</div>';
+}
+
+/* ---------- mode switching ---------- */
+function go(mode){
+  if(mode!=="control"&&mode!=="search")mode="control";
+  var isC=mode==="control";
+  document.getElementById("control-root").hidden=!isC;
+  document.getElementById("search-root").hidden=isC;
+  document.getElementById("tab-control").setAttribute("aria-selected",isC);
+  document.getElementById("tab-search").setAttribute("aria-selected",!isC);
+  if(location.hash.replace("#","")!==mode){ try{history.replaceState(null,"","#"+mode);}catch(e){location.hash=mode;} }
+}
+window.addEventListener("hashchange",function(){go(location.hash.replace("#",""));});
+
+/* ---------- public search ---------- */
+var SUBJECTS=["AGN","Catalogs","Cosmic rays","Dark matter","Extragalactic diffuse / EBL / IGM","GRB",
+  "Galactic binary systems","Galactic diffuse emission","Galaxies","Instrumentation / Methods / Reviews",
+  "Other","Pulsars","SNR / PWN","Solar system","Unidentified sources"];
+var CATEGORIES=["1. Presents analysis of Fermi data","2. Refers to published Fermi results",
+  "3. Predicts Fermi results","4. Instrumentation, software, or operations","5. Cannot be classified"];
+function triHTML(){return '<span class="tri"><button class="yes" onclick="tri(this)">Yes</button><button class="no" onclick="tri(this)">No</button><button class="any on" onclick="tri(this)">Any</button></span>';}
+function rowHTML(name){return '<div class="srow"><span class="nm">'+name+'</span>'+triHTML()+'</div>';}
+function renderForm(){
+  document.getElementById("subjects").innerHTML=SUBJECTS.map(rowHTML).join("");
+  document.getElementById("categories").innerHTML=CATEGORIES.map(rowHTML).join("");
+}
+function tri(btn){var g=btn.parentNode;g.querySelectorAll("button").forEach(function(b){b.classList.remove("on");});btn.classList.add("on");}
+function setAll(val){document.querySelectorAll("#subjects .tri").forEach(function(g){
+  g.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.classList.contains(val));});});
+  toast("All subjects set to "+(val==="any"?"Any":val.charAt(0).toUpperCase()+val.slice(1)));}
+function pickDate(el){document.querySelectorAll("#search-root .radio").forEach(function(r){r.setAttribute("aria-checked","false");});el.setAttribute("aria-checked","true");}
+
+var SEARCH_ROWS=[
+  {bib:"2025ApJ...984...80W",title:"Spectral evolution of the Fermi bubbles at high latitude",subj:"AGN",cat:"1",year:2025,cites:47,author:"Wang"},
+  {bib:"2025A&A...693A.255A",title:"Cosmic-ray acceleration and escape from SNR W44",subj:"SNR / PWN",cat:"1",year:2025,cites:31,author:"Aharonian"},
+  {bib:"2025A&A...694L...3T",title:"Low-energy particle content of blazar jets via MeV emission",subj:"AGN",cat:"2",year:2025,cites:22,author:"Tavecchio"},
+  {bib:"2024ApJ...971..118L",title:"A search for dark-matter subhalos in the Fermi-LAT catalog",subj:"Dark matter",cat:"1",year:2024,cites:58,author:"Li"},
+  {bib:"2024MNRAS.528..901M",title:"Pulsar wind nebulae in the GeV sky",subj:"Pulsars",cat:"1",year:2024,cites:14,author:"Martin"}
+];
+function renderResults(){
+  var key=document.getElementById("sort").value;
+  var rows=SEARCH_ROWS.slice();
+  var labels={cites:"Citations ↓","date-desc":"Date, newest first","date-asc":"Date, oldest first",author:"Author (A–Z)",title:"Title (A–Z)",bibcode:"Bibcode"};
+  rows.sort(function(a,b){
+    if(key==="cites")return b.cites-a.cites;
+    if(key==="date-desc")return b.year-a.year||b.cites-a.cites;
+    if(key==="date-asc")return a.year-b.year||b.cites-a.cites;
+    if(key==="author")return a.author.localeCompare(b.author);
+    if(key==="title")return a.title.localeCompare(b.title);
+    return a.bib.localeCompare(b.bib);
+  });
+  document.getElementById("sortlabel").textContent="Sorted by "+labels[key];
+  document.getElementById("results").innerHTML=rows.map(function(r){
+    return '<tr><td class="bib">'+r.bib+'</td><td>'+r.title+'</td><td>'+r.subj+
+      '</td><td><span class="tag" style="background:var(--accent-bg);color:var(--accent-ink)">'+r.cat+
+      '</span></td><td class="tnum">'+r.year+'</td><td class="tnum cite"><b>'+r.cites+'</b></td></tr>';
+  }).join("");
+}
+
+/* ---------- toast ---------- */
+var toastT;
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show");},2300);}
+
+/* ---------- boot ---------- */
+renderDash(); renderForm(); renderResults();
+go(location.hash.replace("#","")||"control");
+</script>
+
+</body></html>
